@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Arru 🎉</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{
+    background: radial-gradient(circle at center, #1a1a2e, #0f0c29);
+    overflow-x:hidden;
+    color:white;
+    position:relative;
+}
+/* Galaxy background */
+body::before{
+    content:"";
+    position:fixed;width:200%;height:200%;
+    background:url("https://www.transparenttextures.com/patterns/stardust.png");
+    animation:stars 60s linear infinite;
+    opacity:0.3;
+}
+@keyframes stars{from{transform:translate(0,0);}to{transform:translate(-600px,-600px);}}
+
+/* Intro puzzle screen */
+#puzzleScreen{
+    position:fixed;width:100%;height:100%;background:#0f0c29;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:20px;z-index:20;text-align:center;
+}
+.puzzle{margin-bottom:30px;}
+input{padding:8px;border-radius:15px;border:none;margin-top:10px;text-align:center;}
+button{padding:10px 25px;border:none;border-radius:25px;margin-top:15px;cursor:pointer;background:linear-gradient(45deg,#ff4d6d,#ff758c);color:white;transition:0.3s;}
+button:hover{transform:scale(1.1);}
+
+/* Password screen */
+#lock{
+    position:fixed;width:100%;height:100%;background:#0f0c29;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:19;
+    display:none;
+}
+
+/* Main birthday container */
+.container{
+    display:none;text-align:center;padding:40px 20px;min-height:100vh;position:relative;z-index:1;
+}
+
+h1{font-size:45px;background:linear-gradient(45deg,#ff4d6d,#ff9a9e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:glow 2s infinite alternate;}
+@keyframes glow{from{text-shadow:0 0 10px #ff4d6d;}to{text-shadow:0 0 30px #ff758c;}}
+
+#age{font-size:70px;margin:20px;color:#ff4d6d;}
+#countdown{opacity:0.8;margin-bottom:30px;}
+
+/* Envelope */
+.envelope{width:250px;height:160px;background:white;margin:40px auto;position:relative;cursor:pointer;border-radius:10px;transition:0.6s;}
+.envelope:before{content:"";position:absolute;width:0;height:0;border-left:125px solid transparent;border-right:125px solid transparent;border-bottom:80px solid #ff4d6d;top:-80px;transition:0.6s;}
+.envelope.open:before{transform:rotateX(180deg);transform-origin:top;}
+
+/* Card */
+.card{max-width:850px;margin:auto;padding:40px;border-radius:20px;background:rgba(255,255,255,0.08);backdrop-filter:blur(15px);box-shadow:0 0 40px rgba(255,77,109,0.3);display:none;line-height:1.8;}
+
+/* Confetti */
+.confetti{position:fixed;width:10px;height:10px;top:0;animation:fall 4s linear forwards;}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);}}
+
+/* Balloons */
+.balloon{position:fixed;bottom:-150px;width:80px;height:110px;border-radius:50%;animation:floatBalloon 8s linear infinite;}
+.balloon:after{content:"";position:absolute;width:2px;height:50px;background:white;left:50%;transform:translateX(-50%);bottom:-50px;}
+@keyframes floatBalloon{0%{transform:translateY(0);}100%{transform:translateY(-110vh);}}
+
+/* Cartoon */
+.cartoon{position:fixed;bottom:0;right:20px;width:120px;animation:walk 8s ease-in-out infinite alternate;}
+@keyframes walk{0%{transform:translateY(0);}50%{transform:translateY(-20px);}100%{transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- Puzzle screen -->
+<div id="puzzleScreen">
+    <h1>🎈 Solve the puzzles first! 🎈</h1>
+
+    <div class="puzzle" id="p1">
+        <p>Riddle 1: I speak without a mouth and hear without ears. I have nobody, but I come alive with the wind. What am I?</p>
+        <input type="text" id="ans1" placeholder="Your answer">
+        <button onclick="check1()">Submit</button>
+    </div>
+
+    <div class="puzzle" id="p2">
+        <p>Riddle 2: I’m tall when I’m young and short when I’m old. What am I?</p>
+        <input type="text" id="ans2" placeholder="Your answer">
+        <button onclick="check2()">Submit</button>
+    </div>
+
+    <div class="puzzle" id="p3">
+        <p>Riddle 3: I have keys but no locks. I have space but no room. You can enter, but you can’t go outside. What am I?</p>
+        <input type="text" id="ans3" placeholder="Your answer">
+        <button onclick="check3()">Submit</button>
+    </div>
+
+    <p id="puzzleHint" style="color:#ff758c;margin-top:20px;"></p>
+</div>
+
+<!-- Password screen -->
+<div id="lock">
+    <h2>🔐 Enter Secret Code</h2>
+    <input type="password" id="pass">
+    <button onclick="unlock()">Unlock</button>
+</div>
+
+<!-- Main birthday container -->
+<div class="container" id="main">
+<h1>🎉 Happy Birthday Arru 🎉</h1>
+<div id="age">19</div>
+<div id="countdown"></div>
+<div class="envelope" onclick="openLetter(this)"></div>
+<div class="card" id="letter"></div>
+<button onclick="confettiBlast()">Ultimate Surprise 🎁</button>
+</div>
+
+<!-- Cute cartoon -->
+<img class="cartoon" src="https://i.postimg.cc/9f2d7t0V/cute-bunny.png" alt="Cartoon Bunny">
+
+<script>
+let solved1=false, solved2=false, solved3=false;
+
+/* Puzzle checks */
+function check1(){
+    const val=document.getElementById("ans1").value.toLowerCase().trim();
+    if(val==="echo"){solved1=true;document.getElementById("p1").style.display="none";checkAllSolved();}
+    else document.getElementById("puzzleHint").innerText="Try again 😜";
+}
+function check2(){
+    const val=document.getElementById("ans2").value.toLowerCase().trim();
+    if(val==="candle"){solved2=true;document.getElementById("p2").style.display="none";checkAllSolved();}
+    else document.getElementById("puzzleHint").innerText="Keep trying!";
+}
+function check3(){
+    const val=document.getElementById("ans3").value.toLowerCase().trim();
+    if(val==="keyboard"){solved3=true;document.getElementById("p3").style.display="none";checkAllSolved();}
+    else document.getElementById("puzzleHint").innerText="Not yet!";
+}
+function checkAllSolved(){
+    if(solved1 && solved2 && solved3){
+        document.getElementById("puzzleScreen").style.display="none";
+        document.getElementById("lock").style.display="flex";
+    }
+}
+
+/* Unlock password */
+function unlock(){
+    if(document.getElementById("pass").value.toLowerCase()==="bhudwa"){
+        document.getElementById("lock").style.display="none";
+        document.getElementById("main").style.display="block";
+        ageTransition();
+        addBalloons();
+    }else alert("Wrong password 😜");
+}
+
+/* Age animation */
+function ageTransition(){
+    let age=19;
+    let interval=setInterval(()=>{
+        if(age<20){age++;document.getElementById("age").innerText=age;}
+        else clearInterval(interval);
+    },1000);
+}
+
+/* Countdown */
+function updateCountdown(){
+    const now=new Date();
+    const midnight=new Date();
+    midnight.setHours(24,0,0,0);
+    const diff=midnight-now;
+    const h=Math.floor(diff/1000/60/60);
+    const m=Math.floor(diff/1000/60)%60;
+    const s=Math.floor(diff/1000)%60;
+    document.getElementById("countdown").innerText="Countdown to midnight: "+h+"h "+m+"m "+s+"s";
+}
+setInterval(updateCountdown,1000);
+
+/* Typewriter */
+const text=`To My Favorite “Bhudwa” (almost 20, but still 5 inside) 😌
+
+Happy almost 20, Mr. Disaster Chef 👨‍🍳😂
+
+White sauce pasta? Legendary.
+Cake? Absolute chaos.
+
+Jokes apart...
+You are one of the kindest souls I know.
+That virtual date? Core memory forever. 💛
+
+When you turn 20, grow braver.
+Chase dreams, Take care of urself.
+
+You’ve got talent, kindness, and a heart that makes people feel safe.
+That’s rare. At last i would Best of luck for ur future arruu parru
+love from saiuuu❤️`;
+
+let i=0;
+function openLetter(el){
+    el.classList.add("open");
+    document.getElementById("letter").style.display="block";
+    typeWriter();
+}
+function typeWriter(){
+    if(i<text.length){
+        document.getElementById("letter").innerHTML+=text.charAt(i);
+        i++;
+        setTimeout(typeWriter,25);
+    }
+}
+
+/* Confetti */
+function confettiBlast(){
+    for(let i=0;i<180;i++){
+        let conf=document.createElement("div");
+        conf.classList.add("confetti");
+        conf.style.left=Math.random()*100+"vw";
+        conf.style.backgroundColor=`hsl(${Math.random()*360},100%,50%)`;
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(),4000);
+    }
+}
+
+/* Balloons */
+function addBalloons(){
+    const colors=["#ff4d6d","#ff758c","#ffd6e0","#ff9a9e","#ffb3c6"];
+    for(let i=0;i<8;i++){
+        let b=document.createElement("div");
+        b.classList.add("balloon");
+        b.style.left=Math.random()*90+"vw";
+        b.style.background=colors[Math.floor(Math.random()*colors.length)];
+        b.style.animationDuration=(6+Math.random()*4)+"s";
+        document.body.appendChild(b);
+    }
+}
+</script>
+</body>
+</html>
